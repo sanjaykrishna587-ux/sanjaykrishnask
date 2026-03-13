@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Phone Calculator</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+overflow:hidden;
+}
+
+/* Moving background */
+
+body::before{
+content:"";
+position:fixed;
+width:200%;
+height:200%;
+background:linear-gradient(45deg,#ff6b6b,#6b6bff,#00d4ff,#00ff9d);
+background-size:400% 400%;
+animation:moveBG 15s infinite linear;
+z-index:-1;
+}
+
+@keyframes moveBG{
+0%{transform:translate(-25%,-25%)}
+50%{transform:translate(-10%,-10%)}
+100%{transform:translate(-25%,-25%)}
+}
+
+/* Calculator */
+
+.calculator{
+background:#1e1e1e;
+padding:20px;
+border-radius:20px;
+width:270px;
+box-shadow:0 0 20px rgba(0,0,0,0.5);
+}
+
+#display{
+width:100%;
+height:55px;
+font-size:24px;
+text-align:right;
+margin-bottom:10px;
+border:none;
+border-radius:10px;
+padding:10px;
+}
+
+.buttons{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:10px;
+}
+
+button{
+height:50px;
+font-size:18px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+}
+
+.num{background:#444;color:white}
+.op{background:orange;color:white}
+.eq{background:#00b894;color:white}
+.clear{background:#d63031;color:white}
+
+.historyBtn{
+background:#0984e3;
+color:white;
+grid-column:span 2;
+}
+
+.clearHistory{
+background:#6c5ce7;
+color:white;
+grid-column:span 2;
+}
+
+/* History panel */
+
+#historyPanel{
+position:fixed;
+right:-300px;
+top:0;
+width:300px;
+height:100%;
+background:#111;
+color:white;
+padding:20px;
+overflow-y:auto;
+transition:0.4s;
+}
+
+#historyPanel h2{
+margin-top:0;
+}
+
+.historyItem{
+padding:5px;
+border-bottom:1px solid #333;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+<input id="display" readonly>
+
+<div class="buttons">
+
+<button class="clear" onclick="clearDisplay()">C</button>
+<button class="op" onclick="press('%')">%</button>
+<button class="op" onclick="press('/')">÷</button>
+<button class="op" onclick="press('*')">×</button>
+
+<button class="num" onclick="press('7')">7</button>
+<button class="num" onclick="press('8')">8</button>
+<button class="num" onclick="press('9')">9</button>
+<button class="op" onclick="press('-')">-</button>
+
+<button class="num" onclick="press('4')">4</button>
+<button class="num" onclick="press('5')">5</button>
+<button class="num" onclick="press('6')">6</button>
+<button class="op" onclick="press('+')">+</button>
+
+<button class="num" onclick="press('1')">1</button>
+<button class="num" onclick="press('2')">2</button>
+<button class="num" onclick="press('3')">3</button>
+<button class="eq" onclick="calculate()">=</button>
+
+<button class="num" onclick="press('0')" style="grid-column:span 2">0</button>
+<button class="num" onclick="press('.')">.</button>
+
+<button class="historyBtn" onclick="toggleHistory()">History</button>
+<button class="clearHistory" onclick="clearHistory()">Clear History</button>
+
+</div>
+</div>
+
+<!-- History Panel -->
+
+<div id="historyPanel">
+<h2>Calculation History</h2>
+<div id="historyList"></div>
+</div>
+
+<script>
+
+let display=document.getElementById("display")
+let history=[]
+
+function press(val){
+display.value+=val
+}
+
+function clearDisplay(){
+display.value=""
+}
+
+function calculate(){
+
+let exp=display.value
+
+exp=exp.replace(/(\d+)\s*([\+\-\*\/])\s*(\d+)%/g,function(match,a,op,b){
+
+a=parseFloat(a)
+b=parseFloat(b)
+
+let percent=a*(b/100)
+
+if(op=='+') return a+percent
+if(op=='-') return a-percent
+if(op=='*') return a*(b/100)
+if(op=='/') return a/(b/100)
+
+})
+
+try{
+
+let result=eval(exp)
+
+history.push(display.value + " = " + result)
+
+updateHistory()
+
+display.value=result
+
+}catch{
+display.value="Error"
+}
+
+}
+
+function updateHistory(){
+
+let list=document.getElementById("historyList")
+list.innerHTML=""
+
+history.slice().reverse().forEach(item=>{
+let div=document.createElement("div")
+div.className="historyItem"
+div.textContent=item
+list.appendChild(div)
+})
+
+}
+
+function toggleHistory(){
+
+let panel=document.getElementById("historyPanel")
+
+if(panel.style.right=="0px")
+panel.style.right="-300px"
+else
+panel.style.right="0px"
+
+}
+
+function clearHistory(){
+
+history=[]
+updateHistory()
+
+}
+
+</script>
+
+</body>
+</html>
